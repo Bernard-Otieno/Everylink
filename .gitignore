@@ -2,4 +2,3 @@ node_modules
 .env
 supabase/.temp
 supabase/.branches
-supabase/migrations/*load_sheets*.sql
