@@ -107,6 +107,12 @@ def require_editor(user: User = Depends(require_user)) -> User:
     return user
 
 
+def require_admin(user: User = Depends(require_user)) -> User:
+    if not user.is_admin:
+        raise HTTPException(status_code=403, detail="Only an admin can change delivery status.")
+    return user
+
+
 def flash(request: Request, message: str, kind: str = "info", undo: dict | None = None) -> None:
     """A one-time message shown at the top of the next page (with an optional Undo)."""
     request.session["flash"] = {"message": message, "kind": kind, "undo": undo}

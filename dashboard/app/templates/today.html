@@ -1,0 +1,297 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}Today's check · Everylink{% endblock %}
+{% block body %}
+{% set d = view.day.isoformat() %}
+{% set s = view.summary %}
+<div class="app">
+
+  {# ============================== SIDEBAR #}
+  <aside class="sidebar">
+    <div class="sidebar-top">
+      <div class="brand">
+        <div class="brand-logo"></div>
+        <div>
+          <p class="brand-name">Everylink</p>
+          <p class="brand-hub">Kilgoris hub</p>
+        </div>
+      </div>
+      <nav class="menu" aria-label="Main menu">
+        <p class="menu-title">MENU</p>
+        <a class="menu-item active" href="/today" aria-current="page">
+          <span>{{ icon('today') }}Today’s check</span><span class="count">{{ view.nav.todays_orders or 0 }}</span></a>
+        <span class="menu-item soon" title="Coming soon"><span>{{ icon('orders') }}Orders</span><span class="count">{{ view.nav.open_orders or 0 }}</span></span>
+        <span class="menu-item soon" title="Coming soon"><span>{{ icon('stats') }}Statistics</span></span>
+        <span class="menu-item soon" title="Coming soon"><span>{{ icon('stock') }}Stock</span><span class="count">{{ view.nav.stock_alerts or 0 }}</span></span>
+        <span class="menu-item soon" title="Coming soon"><span>{{ icon('price') }}Prices</span></span>
+        <span class="menu-item soon" title="Coming soon"><span>{{ icon('rider') }}Riders</span><span class="count">{{ view.nav.riders or 0 }}</span></span>
+        <span class="menu-item soon" title="Coming soon"><span>{{ icon('customers') }}Customers</span><span class="count">{{ view.nav.customers or 0 }}</span></span>
+      </nav>
+    </div>
+    <div class="user-sheet">
+      <div class="avatar" aria-hidden="true">{{ user.name[:1] }}</div>
+      <div class="user-text">
+        <p class="user-name">{{ user.name }}</p>
+        <p class="user-role">{{ user.role_label }}</p>
+      </div>
+      <form method="post" action="/logout">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <button class="icon-btn dark" type="submit" title="Sign out" aria-label="Sign out">{{ icon('logout', 16) }}</button>
+      </form>
+    </div>
+  </aside>
+
+    {# ============================== MAIN #}
+  <main class="main">
+    <header class="topbar">
+      <label class="search">
+        {{ icon('search', 16) }}
+        <input type="search" id="row-search" placeholder="Search keywords" aria-label="Search orders">
+      </label>
+      <div class="topbar-right">
+        <div class="dates">
+          <div class="date-line">
+            <span>{{ 'Today' if view.is_today else 'Viewing' }}</span>
+            <span class="date-switch">
+              <a href="/today?date={{ view.prev_day.isoformat() }}" class="date-arrow" aria-label="Previous day">{{ icon('left', 14) }}</a>
+              <form method="get" action="/today" class="date-form">
+                <input type="date" name="date" value="{{ d }}" aria-label="Choose a day" class="js-autosubmit">
+              </form>
+              <a href="/today?date={{ view.next_day.isoformat() }}" class="date-arrow" aria-label="Next day">{{ icon('right', 14) }}</a>
+            </span>
+          </div>
+          <div class="date-line">
+            <span>Latest update</span><span>{{ view.loaded_at.strftime('%Y.%m.%d. %H:%M') }}</span>
+          </div>
+          {% if not view.is_today %}<a class="back-today" href="/today">Back to today</a>{% endif %}
+        </div>
+        <div class="hub">
+          <div class="hub-dot" aria-hidden="true"></div>
+          <div>
+            <p class="hub-name">Kilgoris hub</p>
+            <p class="hub-team">Field team</p>
+          </div>
+          {{ icon('down', 20) }}
+        </div>
+      </div>
+    </header>
+
+
+        <section class="title-row">
+      <div>
+        <p class="hello">Hi, {{ user.name.split(' ')[0] }}!</p>
+        <h1>Today’s Delivery</h1>
+      </div>
+      <a class="btn white" href="/today/export.csv?date={{ d }}">{{ icon('export', 16) }}Export CSV</a>
+    </section>
+
+    {% if flash %}
+    <div class="banner {{ 'error' if flash.kind == 'error' else 'ok' }}" role="status">
+      <span>{{ flash.message }}</span>
+      {% if flash.undo %}
+      <form method="post" action="/today/orders/{{ flash.undo.order_id }}/restore">
+        <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="date" value="{{ d }}">
+        <button class="link" type="submit">Undo</button>
+      </form>
+      {% endif %}
+    </div>
+    {% endif %}
+    {% if error %}<div class="banner error" role="alert">{{ error }}</div>{% endif %}
+
+
+        <section class="cards">
+      <article class="card">
+        <div class="card-head"><h2>Orders</h2>{{ icon('outward', 24) }}</div>
+        <p class="metric"><span class="big">{{ s.orders or 0 }}</span><span class="unit">orders</span></p>
+      </article>
+      <article class="card">
+        <div class="card-head"><h2>Revenue</h2>{{ icon('outward', 24) }}</div>
+        <p class="metric"><span class="big">{{ (s.revenue or 0) | kes }}</span><span class="unit">KES</span></p>
+      </article>
+      <article class="card">
+        <div class="card-head"><h2>Margin</h2>{{ icon('outward', 24) }}</div>
+        {% if s.margin is not none %}
+        <p class="metric"><span class="big">{{ s.margin | kes }}</span><span class="unit">KES</span></p>
+        {% else %}
+        <p class="metric"><span class="big muted">—</span></p>
+        {% endif %}
+      </article>
+      <article class="card" title="Missing payments {{ s.missing_payments or 0 }} · payment differences {{ s.payment_differences or 0 }} · missing phones {{ s.missing_phones or 0 }} · shared phones {{ s.shared_phones or 0 }} · negative stock {{ s.negative_stock or 0 }}">
+        <div class="card-head"><h2>Issue reported</h2>{{ icon('outward', 24) }}</div>
+        <p class="metric"><span class="big">{{ s.issues or 0 }}</span><span class="unit">{{ 'record' if (s.issues or 0) == 1 else 'records' }}</span></p>
+      </article>
+    </section>
+
+        {# ============================== TABLE #}
+    <section class="table-card">
+      <div class="table" role="table" aria-label="Orders for {{ d }}">
+        <div class="tr th" role="row">
+          <span class="c-driver" role="columnheader">Driver</span>
+          <span class="c-customer" role="columnheader">Customer</span>
+          <span class="c-paidby" role="columnheader">Paid by</span>
+          <span class="c-product" role="columnheader">Product</span>
+          <span class="c-qty" role="columnheader">Quantity</span>
+          <span class="c-rev" role="columnheader">Revenue(KES)</span>
+          <span class="c-status" role="columnheader">Status</span>
+          <span class="c-trash" aria-hidden="true"></span>
+        </div>
+
+        {% for r in view.rows %}
+        <div class="tr{% if not r.first_of_order %} same-order{% endif %}" role="row"
+             data-search="{{ (r.order_id ~ ' ' ~ r.driver ~ ' ' ~ r.customer ~ ' ' ~ r.paid_by ~ ' ' ~ r.product ~ ' ' ~ (r.phone or ''))|lower }}">
+          <span class="c-driver cell" role="cell">{{ r.driver }}</span>
+          <span class="c-customer cell" role="cell" title="{{ r.order_id }}{% if r.phone %} · {{ r.phone }}{% endif %}">{{ r.customer }}</span>
+          <span class="c-paidby cell" role="cell">{{ r.paid_by }}</span>
+          <span class="c-product cell" role="cell">{{ r.product }}</span>
+
+                    {# ---- quantity: arrows for editors, plain number for viewers #}
+          <span class="c-qty" role="cell">
+            <span class="stepper{% if not r.can_edit %} readonly{% endif %}">
+              {% if r.can_edit %}
+              <form method="post" action="/today/orders/{{ r.order_id }}/quantity">
+                <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="date" value="{{ d }}">
+                <input type="hidden" name="good_id" value="{{ r.good_id }}"><input type="hidden" name="quantity" value="{{ r.quantity - 1 }}">
+                <button class="step" type="submit" aria-label="One less" {% if r.quantity <= 1 %}disabled{% endif %}>{{ icon('left', 16) }}</button>
+              </form>
+              {% endif %}
+              <span class="qty">{{ r.quantity }}</span>
+              {% if r.can_edit %}
+              <form method="post" action="/today/orders/{{ r.order_id }}/quantity">
+                <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="date" value="{{ d }}">
+                <input type="hidden" name="good_id" value="{{ r.good_id }}"><input type="hidden" name="quantity" value="{{ r.quantity + 1 }}">
+                <button class="step" type="submit" aria-label="One more">{{ icon('right', 16) }}</button>
+              </form>
+              {% endif %}
+            </span>
+          </span>
+
+          <span class="c-rev cell center" role="cell">{{ r.revenue | kes }}</span>
+
+          {# ---- status: delivery pill + payment pill #}
+          <span class="c-status" role="cell">
+            {% if user.is_admin %}
+            <details class="pop">
+              <summary class="pill {{ r.delivery_tone }}">{{ r.delivery_label }}{{ icon('down', 16) }}</summary>
+              <form class="pop-panel" method="post" action="/today/orders/{{ r.order_id }}/status">
+                <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="date" value="{{ d }}">
+                <p class="pop-title">Delivery · {{ r.order_id }}</p>
+                {% for st in status_choices %}
+                <label class="choice"><input type="radio" name="status" value="{{ st }}" {% if st == r.status %}checked{% endif %}> {{ labels[st] }}</label>
+                {% endfor %}
+                <input type="text" name="reason" placeholder="Reason (if returned, cancelled or undone)">
+                <button class="btn primary small" type="submit">Save</button>
+              </form>
+            </details>
+            {% else %}
+            <span class="pill {{ r.delivery_tone }}">{{ r.delivery_label }}</span>
+            {% endif %}
+
+            {% if r.can_edit %}
+            <details class="pop">
+              <summary class="pill {{ r.payment_tone }}">{{ r.payment_label }}{{ icon('down', 16) }}</summary>
+              <form class="pop-panel" method="post" action="/today/orders/{{ r.order_id }}/payment">
+                <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="date" value="{{ d }}">
+                <p class="pop-title">Payment · {{ r.order_id }} · {{ r.order_value | kes }} KES</p>
+                <label>Total paid so far (KES)<input type="number" name="amount_paid" min="0" step="1" value="{{ (r.amount_paid or r.order_value) | int }}" required></label>
+                <label>M-Pesa code<input type="text" name="mpesa_code" maxlength="10" minlength="10" pattern="[A-Za-z0-9]{10}" placeholder="e.g. UK2PSBNOL8" required></label>
+                <button class="btn primary small" type="submit">Save payment</button>
+              </form>
+            </details>
+            {% else %}
+            <span class="pill {{ r.payment_tone }}">{{ r.payment_label }}</span>
+            {% endif %}
+          </span>
+
+                    {# ---- bin: editors, first item of each order only #}
+          <span class="c-trash" role="cell">
+            {% if r.can_edit and r.first_of_order %}
+            <details class="pop right">
+              <summary class="icon-btn" aria-label="Delete order {{ r.order_id }}">{{ icon('trash', 16) }}</summary>
+              <form class="pop-panel" method="post" action="/today/orders/{{ r.order_id }}/delete">
+                <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="date" value="{{ d }}">
+                <p class="pop-title">Delete order {{ r.order_id }}{% if r.order_items > 1 %} ({{ r.order_items }} items){% endif %}?</p>
+                <p class="hint">It is hidden, not lost. You can undo it.</p>
+                <input type="text" name="reason" placeholder="Reason (needed if someone else added it)">
+                <button class="btn danger small" type="submit">Delete order</button>
+              </form>
+            </details>
+            {% endif %}
+          </span>
+        </div>
+        {% else %}
+        <p class="empty">No orders yet {{ 'today' if view.is_today else 'on this day' }}.</p>
+        {% endfor %}
+        <p class="empty hidden" id="no-match">No orders match. <button class="link js-clear-search" type="button">Clear search</button></p>
+      </div>
+
+
+            {# ============================== ADD NEW ORDER (editors) #}
+      {% if user.is_editor %}
+      <details class="add-order">
+        <summary class="add-btn">{{ icon('plus', 16) }}Add new order</summary>
+        <form class="add-form" method="post" action="/today/orders">
+          <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="date" value="{{ d }}">
+          <div class="grid">
+            <label>Driver
+              <select name="rider_id" required>
+                <option value="">Choose a rider</option>
+                {% for rd in view.riders %}<option value="{{ rd.rider_id }}">{{ rd.name }}</option>{% endfor %}
+              </select>
+            </label>
+            <label>Customer
+              <select name="farmer_id" class="js-customer">
+                <option value="">New customer…</option>
+                {% for f in view.farmers %}<option value="{{ f.farmer_id }}">{{ f.name }}{% if f.phone %} · {{ f.phone[-3:] }}{% endif %}</option>{% endfor %}
+              </select>
+            </label>
+            <label class="js-new-customer">New customer’s name<input type="text" name="new_farmer_name" placeholder="Name as on M-Pesa"></label>
+            <label>Phone (optional)<input type="tel" name="phone" inputmode="numeric"></label>
+            <label>Paid by
+              <select name="paid_by">
+                <option value="">Not paid yet</option>
+                <option value="customer">Customer</option>
+                <option value="rider">Rider</option>
+                <option value="other">Other</option>
+              </select>
+            </label>
+            <label>Payer’s name (if rider or other)<input type="text" name="paid_by_name"></label>
+            <label>Source
+              <select name="source"><option value="card_photo">Card photo</option><option value="phone_call">Phone call</option></select>
+            </label>
+          </div>
+
+          <p class="form-sub">Items</p>
+          <div class="items" id="items">
+            {% for i in range(3) %}
+            <div class="item-row">
+              <select name="item_good" aria-label="Product {{ i + 1 }}" {% if i == 0 %}required{% endif %}>
+                <option value="">Choose a product</option>
+                {% for g in view.goods %}<option value="{{ g.good_id }}">{{ g.item }} · {{ g.sell_price | kes }} KES</option>{% endfor %}
+              </select>
+              <input type="number" name="item_qty" min="1" value="1" aria-label="Quantity {{ i + 1 }}">
+            </div>
+            {% endfor %}
+          </div>
+          <button class="link js-add-item" type="button">+ Add another item</button>
+
+          <p class="form-sub">Payment (optional now, needed before delivery)</p>
+          <div class="grid">
+            <label>Amount paid (KES)<input type="number" name="amount_paid" min="0" step="1"></label>
+            <label>M-Pesa code<input type="text" name="mpesa_code" maxlength="10" pattern="[A-Za-z0-9]{10}" placeholder="e.g. UK2PSBNOL8"></label>
+          </div>
+          <div class="form-actions">
+            <button class="btn primary" type="submit">Save order</button>
+          </div>
+        </form>
+      </details>
+      {% endif %}
+    </section>
+  </main>
+</div>
+{% endblock %}
+
+
+
+
+
+    
