@@ -207,3 +207,15 @@ def delete_order(user: User, order_id: str, reason: str | None = None,
     supabase.rpc(user.token, "void_record",
                  {"p_table": "orders", "p_id": order_id,
                   "p_reason": reason or None, "p_restore": restore})
+
+def export_csv(user: User, day: date) -> tuple[str, str]:
+    """The day's table as a CSV file: (file name, contents). No M-Pesa codes."""
+    view = load_day(user, day)
+    out = io.StringIO()
+    w = csv.writer(out)
+    w.writerow(["Order", "Driver", "Customer", "Paid by", "Product", "Quantity",
+                "Revenue (KES)", "Delivery", "Payment"])
+    for r in view.rows:
+        w.writerow([r.order_id, r.driver, r.customer, r.paid_by, r.product, r.quantity,
+                    f"{r.revenue:.0f}", r.delivery_label, r.payment_label])
+    return f"everylink-{day.isoformat()}.csv", out.getvalue()
