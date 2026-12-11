@@ -142,3 +142,40 @@ summary::-webkit-details-marker { display: none; }
 .pop-title { font-weight: 600; font-size: 13px; }
 .choice { display: flex; align-items: center; gap: 8px; font-size: 13px; }
 .hint { font-size: 12px; color: var(--g500); }
+
+/* ---------------- form boxes (popups + add order) */
+.pop-panel label:not(.choice), .add-form label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--g500); }
+.pop-panel input[type=text], .pop-panel input[type=number], .add-form input, .add-form select, .login input {
+  height: 40px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--g100); background: var(--white); font-size: 14px; color: var(--charcoal); }
+.pop-panel input:focus, .add-form input:focus, .add-form select:focus, .login input:focus { outline: 2px solid var(--g200); border-color: transparent; }
+
+/* ---------------- add new order */
+.add-order { margin-top: 16px; }
+.add-btn { display: flex; align-items: center; justify-content: center; gap: 8px; height: 52px; border: 1.5px dashed var(--g200);
+           border-radius: 16px; color: var(--g500); cursor: pointer; list-style: none; font-weight: 500; }
+.add-btn:hover { border-color: var(--g400); color: var(--charcoal); }
+.add-order[open] .add-btn { border-style: solid; border-color: var(--g100); }
+.add-form { padding: 20px 4px 4px; }
+.grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+.form-sub { margin: 20px 0 10px; font-weight: 600; font-size: 14px; }
+.items { display: flex; flex-direction: column; gap: 8px; max-width: 560px; }
+.item-row { display: grid; grid-template-columns: 1fr 100px; gap: 8px; }
+.js-add-item { margin-top: 10px; }
+.form-actions { display: flex; align-items: center; gap: 16px; margin-top: 20px; }
+
+/* ---------------- login page */
+.login { min-height: 100vh; display: grid; place-items: center; padding: 24px; }
+.login-card { width: 380px; background: var(--white); border-radius: 24px; padding: 32px; display: flex; flex-direction: column; gap: 16px; }
+.login-card .brand { padding: 0; }
+.login-card .brand-logo { background: var(--charcoal); }
+.login-card .brand-logo::after { border-color: var(--lime); }
+.login-card h1 { font-size: 28px; font-weight: 600; margin-top: 8px; }
+.login label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--g500); }
+.login .btn { margin-top: 4px; }
+
+/* ---------------- smaller laptop screens */
+@media (max-width: 1280px) {
+  .main { padding: 20px 24px 40px; }
+  .cards { grid-template-columns: repeat(2, 1fr); }
+  .tr { grid-template-columns: 1fr 1fr 0.9fr 1fr 116px 90px 230px 36px; font-size: 13px; }
+}
