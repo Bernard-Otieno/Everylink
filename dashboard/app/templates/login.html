@@ -1,26 +1,66 @@
 {% extends "base.html" %}
 {% block title %}Sign in · Everylink{% endblock %}
 {% block body %}
-<main class="login">
-  <form class="login-card" method="post" action="/login" autocomplete="on">
-    <div class="brand">
-      <div class="brand-logo"></div>
-      <div>
-        <p class="brand-name dark">Everylink</p>
-        <p class="brand-hub">Kilgoris hub</p>
-      </div>
+<main class="login-split">
+
+  {# ---- left: the photo + headline #}
+  <section class="login-photo">
+    <img src="/static/img/login-photo.jpg" alt="An Everylink rider showing order cards to farmers">
+    <div class="login-photo-text">
+      <p class="eyebrow">KILGORIS HUB</p>
+      <p class="login-headline">Household goods on the milk route.</p>
     </div>
-    <h1>Sign in</h1>
-    {% if error %}<p class="banner error" role="alert">{{ error }}</p>{% endif %}
-    <input type="hidden" name="csrf" value="{{ csrf }}">
-    <label>Email
-      <input type="email" name="email" value="{{ email or '' }}" required autofocus autocomplete="username">
-    </label>
-    <label>Password
-      <input type="password" name="password" required autocomplete="current-password">
-    </label>
-    <button class="btn primary" type="submit">Sign in</button>
-    <p class="hint">Ask an admin if you need a login.</p>
-  </form>
+  </section>
+
+  {# ---- right: route drawing + sign-in card #}
+  <section class="login-side">
+        <svg class="login-route" viewBox="0 0 632 380" fill="none" stroke="#EBFA91" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <g class="hills">
+        <path d="M-40 250 C90 170 170 190 250 230 S420 170 520 200 S600 230 672 210" stroke="#31393A"/>
+        <path d="M-40 300 C120 250 230 290 330 280 S520 250 672 290" stroke="#31393A"/>
+      </g>
+      <path class="road" d="M40 380 C160 330 260 340 330 320 S480 300 632 330" stroke-dasharray="2 12"/>
+      <circle cx="520" cy="80" r="34"/>
+      <g transform="translate(250 228)"><g class="rider">
+        <g class="wheel"><circle cx="0" cy="62" r="22"/><path d="M0 40 V84 M-22 62 H22"/></g>
+        <g class="wheel"><circle cx="110" cy="62" r="22"/><path d="M110 40 V84 M88 62 H132"/></g>
+        <path d="M0 62 L38 18 H82 L110 62 M38 18 L52 62 H80"/>
+        <path d="M82 18 L74 -4 H58"/>
+        <rect x="-6" y="-8" width="44" height="26" rx="4"/>
+        <path d="M60 -6 L52 -40 M52 -40 a10 10 0 1 1 1 0"/>
+        <path d="M54 -26 L76 -6"/>
+        <g class="crank"><path d="M52 50 V74 M46 50 H58 M46 74 H58"/></g>
+      </g></g>
+      <g class="scenery">
+      <g transform="translate(470 250)" stroke="#FFFFFF">
+        <path d="M6 0 H30 L34 10 V54 H2 V10 Z"/><path d="M12 0 V-8 H24 V0"/><path d="M2 22 H34"/>
+      </g>
+      <g transform="translate(90 268)" stroke="#FFFFFF">
+        <path d="M0 0 H60 V34 H0 Z"/><path d="M0 0 L30 -18 L60 0"/><path d="M24 34 V16 H36 V34"/>
+      </g>
+      </g>
+    </svg>
+
+    <form class="login-card" method="post" action="/login" autocomplete="on">
+      <div class="brand">
+        <div class="brand-logo"></div>
+        <div>
+          <p class="brand-name dark">Everylink</p>
+          <p class="brand-hub">Kilgoris hub</p>
+        </div>
+      </div>
+      <h1>Sign in</h1>
+      {% if error %}<p class="banner error" role="alert">{{ error }}</p>{% endif %}
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <label>Email
+        <input type="email" name="email" value="{{ email or '' }}" required autofocus autocomplete="username">
+      </label>
+      <label>Password
+        <input type="password" name="password" required autocomplete="current-password">
+      </label>
+      <button class="btn primary" type="submit">Sign in</button>
+      <p class="hint">Ask an admin if you need a login.</p>
+    </form>
+  </section>
 </main>
 {% endblock %}
